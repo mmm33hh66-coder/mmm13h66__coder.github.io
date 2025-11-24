@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أذكار الصباح والمساء - تفاعلي</title>
+    <style>
+        /* CSS للتصميم */
+        :root {
+            /* ألوان الوضع النهاري */
+            --background-color: #f0f4f8;
+            --text-color: #2c3e50;
+            --card-background: #ffffff;
+            --button-color: #4CAF50;
+            --button-hover: #45a049;
+        }
+
+        /* الوضع الليلي - Dark Mode */
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --background-color: #1a202c;
+                --text-color: #e2e8f0;
+                --card-background: #2d3748;
+                --button-color: #38a169;
+                --button-hover: #2f855a;
+            }
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--background-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            text-align: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .athkar-card {
+            background-color: var(--card-background);
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .athkar-text {
+            font-size: 1.8rem;
+            line-height: 2.5;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .counter-area {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .count-display {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        #tapButton {
+            background-color: var(--button-color);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+
+        #tapButton:hover {
+            background-color: var(--button-hover);
+        }
+
+        #tapButton:active {
+            transform: scale(0.98);
+        }
+
+        .completed {
+            color: #e53e3e;
+            font-weight: bold;
+            font-size: 1.5rem;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>أذكار الصباح</h1>
+
+        <div class="athkar-card" id="athkarCard">
+            <p class="athkar-text" id="athkarText">
+                "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور"
+            </p>
+
+            <div class="counter-area">
+                <span class="count-display">
+                    المراد: <span id="requiredCount">1</span>
+                </span>
+                <button id="tapButton" onclick="decrementCounter()">اضغط للتسبيح</button>
+                <span class="count-display">
+                    المتبقي: <span id="currentCount">1</span>
+                </span>
+            </div>
+            <p id="completionMessage" style="margin-top: 20px;"></p>
+        </div>
+        
+    </div>
+
+    <script>
+        // JavaScript للوظائف التفاعلية
+        
+        // الأذكار وبياناتها (يمكن إضافة المزيد هنا)
+        const athkarData = [
+            {
+                text: "اللهم بك أصبحنا، وبك أمسينا، وبك نحيا، وبك نموت، وإليك النشور",
+                required: 1,
+                reference: "صحيح مسلم"
+            },
+            {
+                text: "أصبحنا وأصبح الملك لله، والحمد لله، لا إله إلا الله وحده لا شريك له، له الملك وله الحمد وهو على كل شيء قدير",
+                required: 1,
+                reference: "صحيح مسلم"
+            },
+            {
+                text: "سبحان الله وبحمده",
+                required: 100,
+                reference: "صحيح البخاري"
+            }
+        ];
+
+        let currentAthkarIndex = 0;
+        let requiredCount = athkarData[currentAthkarIndex].required;
+let currentCount = requiredCount;
+
+        const athkarTextElement = document.getElementById('athkarText');
+        const requiredCountElement = document.getElementById('requiredCount');
+        const currentCountElement = document.getElementById('currentCount');
+        const tapButton = document.getElementById('tapButton');
+        const completionMessage = document.getElementById('completionMessage');
+
+        // دالة لعرض الذكر الحالي
+        function displayCurrentAthkar() {
+            const currentAthkar = athkarData[currentAthkarIndex];
+            athkarTextElement.textContent = currentAthkar.text;
+            requiredCount = currentAthkar.required;
+            currentCount = requiredCount;
+            requiredCountElement.textContent = requiredCount;
+            currentCountElement.textContent = currentCount;
+            completionMessage.textContent = '';
+            tapButton.disabled = false;
+            tapButton.textContent = 'اضغط للتسبيح';
+            document.getElementById('athkarCard').style.boxShadow = '0 4px 12px rgba(0, 0, 0, 0.1)';
+        }
+
+        // دالة إنقاص العداد عند الضغط
+        function decrementCounter() {
+            if (currentCount > 0) {
+                currentCount--;
+                currentCountElement.textContent = currentCount;
+
+                if (currentCount === 0) {
+                    completeAthkar();
+                }
+            }
+        }
+
+        // دالة عند إكمال الذكر
+        function completeAthkar() {
+            completionMessage.innerHTML = '<span class="completed">أتممت هذا الذكر!</span> <br> اضغط "التالي" للمتابعة.';
+            tapButton.textContent = 'التالي';
+            tapButton.onclick = goToNextAthkar;
+            document.getElementById('athkarCard').style.boxShadow = '0 0 20px var(--button-color)'; // إضاءة البطاقة عند الانتهاء
+        }
+
+        // دالة الانتقال للذكر التالي
+        function goToNextAthkar() {
+            currentAthkarIndex++;
+            if (currentAthkarIndex < athkarData.length) {
+                tapButton.onclick = decrementCounter; // إعادة وظيفة الزر للعد
+                displayCurrentAthkar();
+            } else {
+                athkarTextElement.textContent = "أتممت جميع أذكار الصباح! جزاكم الله خيرًا.";
+                currentCountElement.textContent = 0;
+                requiredCountElement.textContent = 0;
+                tapButton.style.display = 'none';
+                completionMessage.textContent = 'نسأل الله القبول.';
+            }
+        }
+
+        // بدء عرض أول ذكر عند تحميل الصفحة
+        window.onload = displayCurrentAthkar;
+
+    </script>
+</body>
+</html>
